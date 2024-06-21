@@ -12,6 +12,51 @@ import { availableDependencies, defaultAllowBuiltInDep, getVars, prepareSandboxV
 import { DataSource } from 'typeorm'
 import { NodeVM } from 'vm2'
 
+const howToUseCode = `
+1. Must return a string value at the end of function:
+    - Any string value will be considered as the next Agent
+    - If you want to end the flow, return "End"
+
+2. You can get default flow config:
+    - \`$flow.sessionId\`
+    - \`$flow.chatId\`
+    - \`$flow.chatflowId\`
+    - \`$flow.input\`
+    - \`$flow.state\`
+
+3. You can get messages from the state: \`$flow.state.messages\`:
+    \`\`\`json
+    [
+        {
+            content: 'Hello! How can I assist you today?',
+            name: '',
+            additional_kwargs: {},
+            response_metadata: {},
+            tool_calls: [],
+            invalid_tool_calls: [],
+            usage_metadata: {}
+        }
+    ]
+    \`\`\`
+
+4. You can get custom variables: \`$vars.<variable-name>\`
+
+`
+
+const defaultFunc = `
+const state = $flow.state;
+                
+const messages = state.messages;
+
+const lastMessage = messages[messages.length - 1];
+
+/* Check if the last message has content */
+if (lastMessage.content) {
+    return "Agent";
+}
+
+return "End";`
+
 class Condition_SeqAgents implements INode {
     label: string
     name: string
@@ -32,7 +77,7 @@ class Condition_SeqAgents implements INode {
         this.type = 'Condition'
         this.icon = 'condition.svg'
         this.category = 'Sequential Agents'
-        this.description = 'Conditional edge to route to different agents based on condition'
+        this.description = 'Conditional function to determine which route to take next'
         this.inputs = [
             {
                 label: 'Condition Name',
@@ -42,40 +87,37 @@ class Condition_SeqAgents implements INode {
                 placeholder: 'If X, then Y'
             },
             {
-                label: 'Agent',
-                name: 'agent',
-                type: 'Agent'
+                label: 'Agent/Start',
+                name: 'agentOrStart',
+                type: 'Agent | START',
+                list: true
             },
             {
                 label: 'Condition Function',
                 name: 'conditionFunction',
                 type: 'conditionFunction', // This is a custom type to show as button on the UI
-                description: 'Function to evaluate the condition. You have access to $flow.state. Must return a string',
-                default: `const state = $flow.state;
-                
-const messages = state.messages;
-const lastMessage = messages[messages.length - 1];
-
-// If there is no function call then we finish.
-if (!lastMessage.additional_kwargs.function_call) {
-    return "End";
-}
-
-return "Agent";`
+                description: 'Function to evaluate the condition',
+                hint: {
+                    label: 'How to use',
+                    value: howToUseCode
+                },
+                hideCodeExecute: true,
+                default: defaultFunc,
+                codeExample: defaultFunc
             }
         ]
         this.baseClasses = [this.type]
         this.outputs = [
             {
-                label: 'End',
-                name: 'end',
-                baseClasses: ['END'],
+                label: 'Agent',
+                name: 'agent',
+                baseClasses: ['Agent'],
                 isAnchor: true
             },
             {
-                label: 'Agent',
-                name: 'nextAgent',
-                baseClasses: ['Agent'],
+                label: 'End',
+                name: 'end',
+                baseClasses: ['END'],
                 isAnchor: true
             }
         ]
@@ -85,18 +127,22 @@ return "Agent";`
         const conditionLabel = nodeData.inputs?.conditionName as string
         const conditionName = conditionLabel.toLowerCase().replace(/\s/g, '_').trim()
         const output = nodeData.outputs?.output as string
-        const agent = nodeData.inputs?.agent as ISeqAgentNode
+        const agentOrStart = nodeData.inputs?.agentOrStart as ISeqAgentNode[]
+
+        if (!agentOrStart || !agentOrStart.length) throw new Error('Condition must have a predecessor!')
 
         const workerConditionalEdge = async (state: ISeqAgentsState) => await runCondition(nodeData, input, options, state)
 
         const returnOutput: ISeqAgentNode = {
-            ...agent,
+            id: nodeData.id,
             node: workerConditionalEdge,
             name: conditionName,
             label: conditionLabel,
             type: 'condition',
             output,
-            predecessorAgent: agent
+            llm: agentOrStart[0]?.llm,
+            multiModalMessageContent: agentOrStart[0]?.multiModalMessageContent,
+            predecessorAgents: agentOrStart
         }
 
         return returnOutput
