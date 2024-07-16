@@ -58,40 +58,6 @@
                         "id": "seqLLMNode_0-input-promptValues-json"
                     },
                     {
-                        "label": "JSON Structured Output",
-                        "name": "llmStructuredOutput",
-                        "type": "datagrid",
-                        "description": "Instruct the LLM to give output in a JSON structured schema",
-                        "datagrid": [
-                            {
-                                "field": "key",
-                                "headerName": "Key",
-                                "editable": true
-                            },
-                            {
-                                "field": "type",
-                                "headerName": "Type",
-                                "type": "singleSelect",
-                                "valueOptions": ["String", "String Array", "Number", "Boolean", "Enum"],
-                                "editable": true
-                            },
-                            {
-                                "field": "enumValues",
-                                "headerName": "Enum Values",
-                                "editable": true
-                            },
-                            {
-                                "field": "description",
-                                "headerName": "Description",
-                                "flex": 1,
-                                "editable": true
-                            }
-                        ],
-                        "optional": true,
-                        "additionalParams": true,
-                        "id": "seqLLMNode_0-input-llmStructuredOutput-datagrid"
-                    },
-                    {
                         "label": "Update State",
                         "name": "updateStateMemory",
                         "type": "tabs",
@@ -125,10 +91,6 @@
                                             {
                                                 "label": "LLM Node Output (string)",
                                                 "value": "$flow.output.content"
-                                            },
-                                            {
-                                                "label": "LLM JSON Output Key (string)",
-                                                "value": "$flow.output.<replace-with-key>"
                                             },
                                             {
                                                 "label": "Global variable (string)",
@@ -276,7 +238,7 @@
                 ],
                 "inputs": {
                     "model": "{{chatOpenAI_0.data.instance}}",
-                    "agentMemory": "",
+                    "agentMemory": "{{agentMemory_0.data.instance}}",
                     "state": "{{seqState_0.data.instance}}",
                     "inputModeration": ""
                 },
@@ -299,169 +261,6 @@
                 "y": 277.11423822901907
             },
             "selected": false,
-            "dragging": false
-        },
-        {
-            "id": "seqToolNode_0",
-            "position": {
-                "x": 1125.1213463873378,
-                "y": 183.85520700825612
-            },
-            "type": "customNode",
-            "data": {
-                "id": "seqToolNode_0",
-                "label": "Tool Node",
-                "version": 1,
-                "name": "seqToolNode",
-                "type": "ToolNode",
-                "baseClasses": ["ToolNode"],
-                "category": "Sequential Agents",
-                "description": "Execute tool and return tool's output",
-                "inputParams": [
-                    {
-                        "label": "Name",
-                        "name": "toolNodeName",
-                        "type": "string",
-                        "placeholder": "Tool",
-                        "id": "seqToolNode_0-input-toolNodeName-string"
-                    },
-                    {
-                        "label": "Update State",
-                        "name": "updateStateMemory",
-                        "type": "tabs",
-                        "tabIdentifier": "selectedUpdateStateMemoryTab",
-                        "additionalParams": true,
-                        "default": "updateStateMemoryUI",
-                        "tabs": [
-                            {
-                                "label": "Update State (Table)",
-                                "name": "updateStateMemoryUI",
-                                "type": "datagrid",
-                                "hint": {
-                                    "label": "How to use",
-                                    "value": "\n1. Key and value pair to be updated. For example: if you have the following State:\n    | Key       | Operation     | Default Value     |\n    |-----------|---------------|-------------------|\n    | user      | Replace       |                   |\n\n    You can update the \"user\" value with the following:\n    | Key       | Value     |\n    |-----------|-----------|\n    | user      | john doe  |\n\n2. If you want to use the agent's output as the value to update state, it is available as available as `$flow.output` with the following structure (array):\n    ```json\n    [\n        {\n            \"content\": \"Hello! How can I assist you today?\",\n            \"sourceDocuments\": [\n                {\n                    \"pageContent\": \"This is the page content\",\n                    \"metadata\": \"{foo: var}\",\n                }\n            ],\n        }\n    ]\n    ```\n\n    For example:\n    | Key          | Value                                     |\n    |--------------|-------------------------------------------|\n    | sources      | `$flow.output[0].sourceDocuments`       |\n\n3. You can get default flow config, including the current \"state\":\n    - `$flow.sessionId`\n    - `$flow.chatId`\n    - `$flow.chatflowId`\n    - `$flow.input`\n    - `$flow.state`\n\n4. You can get custom variables: `$vars.<variable-name>`\n\n"
-                                },
-                                "description": "This is only applicable when you have a custom State at the START node. After tool execution, you might want to update the State values",
-                                "datagrid": [
-                                    {
-                                        "field": "key",
-                                        "headerName": "Key",
-                                        "type": "asyncSingleSelect",
-                                        "loadMethod": "loadStateKeys",
-                                        "flex": 0.5,
-                                        "editable": true
-                                    },
-                                    {
-                                        "field": "value",
-                                        "headerName": "Value",
-                                        "type": "freeSolo",
-                                        "valueOptions": [
-                                            {
-                                                "label": "All Tools Output (array)",
-                                                "value": "$flow.output"
-                                            },
-                                            {
-                                                "label": "First Tool Output (string)",
-                                                "value": "$flow.output[0].toolOutput"
-                                            },
-                                            {
-                                                "label": "First Tool Input Arguments (string | json)",
-                                                "value": "$flow.output[0].toolInput"
-                                            },
-                                            {
-                                                "label": "First Tool Returned Source Documents (array)",
-                                                "value": "$flow.output[0].sourceDocuments"
-                                            },
-                                            {
-                                                "label": "Global variable (string)",
-                                                "value": "$vars.<variable-name>"
-                                            },
-                                            {
-                                                "label": "Input Question (string)",
-                                                "value": "$flow.input"
-                                            },
-                                            {
-                                                "label": "Session Id (string)",
-                                                "value": "$flow.sessionId"
-                                            },
-                                            {
-                                                "label": "Chat Id (string)",
-                                                "value": "$flow.chatId"
-                                            },
-                                            {
-                                                "label": "Chatflow Id (string)",
-                                                "value": "$flow.chatflowId"
-                                            }
-                                        ],
-                                        "editable": true,
-                                        "flex": 1
-                                    }
-                                ],
-                                "optional": true,
-                                "additionalParams": true
-                            },
-                            {
-                                "label": "Update State (Code)",
-                                "name": "updateStateMemoryCode",
-                                "type": "code",
-                                "hint": {
-                                    "label": "How to use",
-                                    "value": "\n1. Return the key value JSON object. For example: if you have the following State:\n    ```json\n    {\n        \"user\": null\n    }\n    ```\n\n    You can update the \"user\" value by returning the following:\n    ```js\n    return {\n        \"user\": \"john doe\"\n    }\n    ```\n\n2. If you want to use the tool's output as the value to update state, it is available as `$flow.output` with the following structure (array):\n    ```json\n    [\n        {\n            \"tool\": \"tool's name\",\n            \"toolInput\": {},\n            \"toolOutput\": \"tool's output content\",\n            \"sourceDocuments\": [\n                {\n                    \"pageContent\": \"This is the page content\",\n                    \"metadata\": \"{foo: var}\",\n                }\n            ],\n        }\n    ]\n    ```\n\n    For example:\n    ```js\n    /* Assuming you have the following state:\n    {\n        \"sources\": null\n    }\n    */\n    \n    return {\n        \"sources\": $flow.output[0].sourceDocuments\n    }\n    ```\n\n3. You can also get default flow config, including the current \"state\":\n    - `$flow.sessionId`\n    - `$flow.chatId`\n    - `$flow.chatflowId`\n    - `$flow.input`\n    - `$flow.state`\n\n4. You can get custom variables: `$vars.<variable-name>`\n\n"
-                                },
-                                "description": "This is only applicable when you have a custom State at the START node. After tool execution, you might want to update the State values. Must return an object representing the state",
-                                "hideCodeExecute": true,
-                                "codeExample": "const result = $flow.output;\n\n/* Suppose we have a custom State schema like this:\n* {\n    aggregate: {\n        value: (x, y) => x.concat(y),\n        default: () => []\n    }\n  }\n*/\n\nreturn {\n  aggregate: [result.content]\n};",
-                                "optional": true,
-                                "additionalParams": true
-                            }
-                        ],
-                        "id": "seqToolNode_0-input-updateStateMemory-tabs"
-                    }
-                ],
-                "inputAnchors": [
-                    {
-                        "label": "Tools",
-                        "name": "tools",
-                        "type": "Tool",
-                        "list": true,
-                        "optional": true,
-                        "id": "seqToolNode_0-input-tools-Tool"
-                    },
-                    {
-                        "label": "LLM Node",
-                        "name": "llmNode",
-                        "type": "LLMNode",
-                        "id": "seqToolNode_0-input-llmNode-LLMNode"
-                    }
-                ],
-                "inputs": {
-                    "tools": ["{{retrieverTool_0.data.instance}}", "{{retrieverTool_1.data.instance}}"],
-                    "llmNode": "{{seqLLMNode_0.data.instance}}",
-                    "toolNodeName": "Retrieve",
-                    "updateStateMemory": "updateStateMemoryUI",
-                    "updateStateMemoryUI": "[{\"key\":\"sources\",\"value\":\"$flow.output[0].sourceDocuments\",\"actions\":\"\",\"id\":0}]",
-                    "selectedUpdateStateMemoryTab_seqToolNode_0": "updateStateMemoryCode",
-                    "updateStateMemoryCode": "const result = $flow.output;\n\nconst sourceDocuments = result[0].sourceDocuments || [];\n\n/*\n* Format into:\nabc\nsources: {source: 'a', page: 12}\n*/\nconst formattedSources = sourceDocuments.map(item => {\n        const pageContent = item.pageContent;\n        const metadata = `Sources: ${JSON.stringify(item.metadata)}`;\n        return `${pageContent}\\n${metadata}`;\n    }).join('\\n\\n');\n\nreturn {\n  sources: formattedSources\n};"
-                },
-                "outputAnchors": [
-                    {
-                        "id": "seqToolNode_0-output-seqToolNode-ToolNode",
-                        "name": "seqToolNode",
-                        "label": "ToolNode",
-                        "description": "Execute tool and return tool's output",
-                        "type": "ToolNode"
-                    }
-                ],
-                "outputs": {},
-                "selected": false
-            },
-            "width": 300,
-            "height": 431,
-            "selected": false,
-            "positionAbsolute": {
-                "x": 1125.1213463873378,
-                "y": 183.85520700825612
-            },
             "dragging": false
         },
         {
@@ -535,7 +334,7 @@
                                 "field": "type",
                                 "headerName": "Type",
                                 "type": "singleSelect",
-                                "valueOptions": ["String", "String Array", "Number", "Boolean", "Enum"],
+                                "valueOptions": ["String", "Number", "Boolean", "Enum"],
                                 "editable": true
                             },
                             {
@@ -786,40 +585,6 @@
                         "id": "seqLLMNode_1-input-promptValues-json"
                     },
                     {
-                        "label": "JSON Structured Output",
-                        "name": "llmStructuredOutput",
-                        "type": "datagrid",
-                        "description": "Instruct the LLM to give output in a JSON structured schema",
-                        "datagrid": [
-                            {
-                                "field": "key",
-                                "headerName": "Key",
-                                "editable": true
-                            },
-                            {
-                                "field": "type",
-                                "headerName": "Type",
-                                "type": "singleSelect",
-                                "valueOptions": ["String", "String Array", "Number", "Boolean", "Enum"],
-                                "editable": true
-                            },
-                            {
-                                "field": "enumValues",
-                                "headerName": "Enum Values",
-                                "editable": true
-                            },
-                            {
-                                "field": "description",
-                                "headerName": "Description",
-                                "flex": 1,
-                                "editable": true
-                            }
-                        ],
-                        "optional": true,
-                        "additionalParams": true,
-                        "id": "seqLLMNode_1-input-llmStructuredOutput-datagrid"
-                    },
-                    {
                         "label": "Update State",
                         "name": "updateStateMemory",
                         "type": "tabs",
@@ -853,10 +618,6 @@
                                             {
                                                 "label": "LLM Node Output (string)",
                                                 "value": "$flow.output.content"
-                                            },
-                                            {
-                                                "label": "LLM JSON Output Key (string)",
-                                                "value": "$flow.output.<replace-with-key>"
                                             },
                                             {
                                                 "label": "Global variable (string)",
@@ -1006,40 +767,6 @@
                         "id": "seqLLMNode_2-input-promptValues-json"
                     },
                     {
-                        "label": "JSON Structured Output",
-                        "name": "llmStructuredOutput",
-                        "type": "datagrid",
-                        "description": "Instruct the LLM to give output in a JSON structured schema",
-                        "datagrid": [
-                            {
-                                "field": "key",
-                                "headerName": "Key",
-                                "editable": true
-                            },
-                            {
-                                "field": "type",
-                                "headerName": "Type",
-                                "type": "singleSelect",
-                                "valueOptions": ["String", "String Array", "Number", "Boolean", "Enum"],
-                                "editable": true
-                            },
-                            {
-                                "field": "enumValues",
-                                "headerName": "Enum Values",
-                                "editable": true
-                            },
-                            {
-                                "field": "description",
-                                "headerName": "Description",
-                                "flex": 1,
-                                "editable": true
-                            }
-                        ],
-                        "optional": true,
-                        "additionalParams": true,
-                        "id": "seqLLMNode_2-input-llmStructuredOutput-datagrid"
-                    },
-                    {
                         "label": "Update State",
                         "name": "updateStateMemory",
                         "type": "tabs",
@@ -1073,10 +800,6 @@
                                             {
                                                 "label": "LLM Node Output (string)",
                                                 "value": "$flow.output.content"
-                                            },
-                                            {
-                                                "label": "LLM JSON Output Key (string)",
-                                                "value": "$flow.output.<replace-with-key>"
                                             },
                                             {
                                                 "label": "Global variable (string)",
@@ -1317,7 +1040,7 @@
                     "name": "search_apple",
                     "description": "Search and return documents about Apple Inc (APPL)",
                     "retriever": "{{pinecone_0.data.instance}}",
-                    "returnSourceDocuments": false
+                    "returnSourceDocuments": true
                 },
                 "outputAnchors": [
                     {
@@ -1819,40 +1542,6 @@
                         "id": "seqLLMNode_3-input-promptValues-json"
                     },
                     {
-                        "label": "JSON Structured Output",
-                        "name": "llmStructuredOutput",
-                        "type": "datagrid",
-                        "description": "Instruct the LLM to give output in a JSON structured schema",
-                        "datagrid": [
-                            {
-                                "field": "key",
-                                "headerName": "Key",
-                                "editable": true
-                            },
-                            {
-                                "field": "type",
-                                "headerName": "Type",
-                                "type": "singleSelect",
-                                "valueOptions": ["String", "String Array", "Number", "Boolean", "Enum"],
-                                "editable": true
-                            },
-                            {
-                                "field": "enumValues",
-                                "headerName": "Enum Values",
-                                "editable": true
-                            },
-                            {
-                                "field": "description",
-                                "headerName": "Description",
-                                "flex": 1,
-                                "editable": true
-                            }
-                        ],
-                        "optional": true,
-                        "additionalParams": true,
-                        "id": "seqLLMNode_3-input-llmStructuredOutput-datagrid"
-                    },
-                    {
                         "label": "Update State",
                         "name": "updateStateMemory",
                         "type": "tabs",
@@ -1886,10 +1575,6 @@
                                             {
                                                 "label": "LLM Node Output (string)",
                                                 "value": "$flow.output.content"
-                                            },
-                                            {
-                                                "label": "LLM JSON Output Key (string)",
-                                                "value": "$flow.output.<replace-with-key>"
                                             },
                                             {
                                                 "label": "Global variable (string)",
@@ -2037,7 +1722,7 @@
                     "name": "search_tesla",
                     "description": "Search and return documents about Tesla Inc (TSLA)",
                     "retriever": "{{pinecone_1.data.instance}}",
-                    "returnSourceDocuments": false
+                    "returnSourceDocuments": true
                 },
                 "outputAnchors": [
                     {
@@ -2529,17 +2214,18 @@
         {
             "id": "stickyNote_0",
             "position": {
-                "x": 1183.0364478497986,
-                "y": 643.5131161500747
+                "x": 1140.2198047126058,
+                "y": 646.3675590258875
             },
             "type": "stickyNote",
             "data": {
                 "id": "stickyNote_0",
                 "label": "Sticky Note",
-                "version": 1,
+                "version": 2,
                 "name": "stickyNote",
                 "type": "StickyNote",
                 "baseClasses": ["StickyNote"],
+                "tags": ["Utilities"],
                 "category": "Utilities",
                 "description": "Add a sticky note",
                 "inputParams": [
@@ -2574,8 +2260,8 @@
             "selected": false,
             "dragging": false,
             "positionAbsolute": {
-                "x": 1183.0364478497986,
-                "y": 643.5131161500747
+                "x": 1140.2198047126058,
+                "y": 646.3675590258875
             }
         },
         {
@@ -2588,10 +2274,11 @@
             "data": {
                 "id": "stickyNote_1",
                 "label": "Sticky Note",
-                "version": 1,
+                "version": 2,
                 "name": "stickyNote",
                 "type": "StickyNote",
                 "baseClasses": ["StickyNote"],
+                "tags": ["Utilities"],
                 "category": "Utilities",
                 "description": "Add a sticky note",
                 "inputParams": [
@@ -2607,7 +2294,7 @@
                 ],
                 "inputAnchors": [],
                 "inputs": {
-                    "note": "This is an self-improving agentic RAG.\n\n1.) LLM will decide if tools are needed to search from vector databases\n2.) Condition agent is used to decided if the documents retrieved are relevant to the question asked\n3.) If yes, generate the natural language response.\n4.) If no, rewrite the query and loop back to the first LLM\n\nExample question: What is the key focus area of the company?"
+                    "note": "This is an self-improving agentic RAG.\n\n1.) LLM will decide if tools are needed to search from vector databases\n2.) Condition agent is used to decided if the documents retrieved are relevant to the question asked\n3.) If yes, generate the natural language response.\n4.) If no, rewrite the query and loop back to the first LLM"
                 },
                 "outputAnchors": [
                     {
@@ -2640,10 +2327,11 @@
             "data": {
                 "id": "stickyNote_2",
                 "label": "Sticky Note",
-                "version": 1,
+                "version": 2,
                 "name": "stickyNote",
                 "type": "StickyNote",
                 "baseClasses": ["StickyNote"],
+                "tags": ["Utilities"],
                 "category": "Utilities",
                 "description": "Add a sticky note",
                 "inputParams": [
@@ -2681,6 +2369,287 @@
                 "x": 1843.7085078021976,
                 "y": 699.2543113600216
             }
+        },
+        {
+            "id": "seqToolNode_0",
+            "position": {
+                "x": 1125.4209936219386,
+                "y": 74.65954911972659
+            },
+            "type": "customNode",
+            "data": {
+                "id": "seqToolNode_0",
+                "label": "Tool Node",
+                "version": 1,
+                "name": "seqToolNode",
+                "type": "ToolNode",
+                "baseClasses": ["ToolNode"],
+                "category": "Sequential Agents",
+                "description": "Execute tool and return tool's output",
+                "inputParams": [
+                    {
+                        "label": "Name",
+                        "name": "toolNodeName",
+                        "type": "string",
+                        "placeholder": "Tool",
+                        "id": "seqToolNode_0-input-toolNodeName-string"
+                    },
+                    {
+                        "label": "Require Approval",
+                        "name": "interrupt",
+                        "description": "Require approval before executing tools",
+                        "type": "boolean",
+                        "optional": true,
+                        "id": "seqToolNode_0-input-interrupt-boolean"
+                    },
+                    {
+                        "label": "Approval Prompt",
+                        "name": "approvalPrompt",
+                        "description": "Prompt for approval. Only applicable if \"Require Approval\" is enabled",
+                        "type": "string",
+                        "default": "You are about to execute tool: {tools}. Ask if user want to proceed",
+                        "rows": 4,
+                        "optional": true,
+                        "additionalParams": true,
+                        "id": "seqToolNode_0-input-approvalPrompt-string"
+                    },
+                    {
+                        "label": "Approve Button Text",
+                        "name": "approveButtonText",
+                        "description": "Text for approve button. Only applicable if \"Require Approval\" is enabled",
+                        "type": "string",
+                        "default": "Yes",
+                        "optional": true,
+                        "additionalParams": true,
+                        "id": "seqToolNode_0-input-approveButtonText-string"
+                    },
+                    {
+                        "label": "Reject Button Text",
+                        "name": "rejectButtonText",
+                        "description": "Text for reject button. Only applicable if \"Require Approval\" is enabled",
+                        "type": "string",
+                        "default": "No",
+                        "optional": true,
+                        "additionalParams": true,
+                        "id": "seqToolNode_0-input-rejectButtonText-string"
+                    },
+                    {
+                        "label": "Update State",
+                        "name": "updateStateMemory",
+                        "type": "tabs",
+                        "tabIdentifier": "selectedUpdateStateMemoryTab",
+                        "additionalParams": true,
+                        "default": "updateStateMemoryUI",
+                        "tabs": [
+                            {
+                                "label": "Update State (Table)",
+                                "name": "updateStateMemoryUI",
+                                "type": "datagrid",
+                                "hint": {
+                                    "label": "How to use",
+                                    "value": "\n1. Key and value pair to be updated. For example: if you have the following State:\n    | Key       | Operation     | Default Value     |\n    |-----------|---------------|-------------------|\n    | user      | Replace       |                   |\n\n    You can update the \"user\" value with the following:\n    | Key       | Value     |\n    |-----------|-----------|\n    | user      | john doe  |\n\n2. If you want to use the agent's output as the value to update state, it is available as available as `$flow.output` with the following structure (array):\n    ```json\n    [\n        {\n            \"content\": \"Hello! How can I assist you today?\",\n            \"sourceDocuments\": [\n                {\n                    \"pageContent\": \"This is the page content\",\n                    \"metadata\": \"{foo: var}\",\n                }\n            ],\n        }\n    ]\n    ```\n\n    For example:\n    | Key          | Value                                     |\n    |--------------|-------------------------------------------|\n    | sources      | `$flow.output[0].sourceDocuments`       |\n\n3. You can get default flow config, including the current \"state\":\n    - `$flow.sessionId`\n    - `$flow.chatId`\n    - `$flow.chatflowId`\n    - `$flow.input`\n    - `$flow.state`\n\n4. You can get custom variables: `$vars.<variable-name>`\n\n"
+                                },
+                                "description": "This is only applicable when you have a custom State at the START node. After tool execution, you might want to update the State values",
+                                "datagrid": [
+                                    {
+                                        "field": "key",
+                                        "headerName": "Key",
+                                        "type": "asyncSingleSelect",
+                                        "loadMethod": "loadStateKeys",
+                                        "flex": 0.5,
+                                        "editable": true
+                                    },
+                                    {
+                                        "field": "value",
+                                        "headerName": "Value",
+                                        "type": "freeSolo",
+                                        "valueOptions": [
+                                            {
+                                                "label": "All Tools Output (array)",
+                                                "value": "$flow.output"
+                                            },
+                                            {
+                                                "label": "First Tool Output (string)",
+                                                "value": "$flow.output[0].toolOutput"
+                                            },
+                                            {
+                                                "label": "First Tool Input Arguments (string | json)",
+                                                "value": "$flow.output[0].toolInput"
+                                            },
+                                            {
+                                                "label": "First Tool Returned Source Documents (array)",
+                                                "value": "$flow.output[0].sourceDocuments"
+                                            },
+                                            {
+                                                "label": "Global variable (string)",
+                                                "value": "$vars.<variable-name>"
+                                            },
+                                            {
+                                                "label": "Input Question (string)",
+                                                "value": "$flow.input"
+                                            },
+                                            {
+                                                "label": "Session Id (string)",
+                                                "value": "$flow.sessionId"
+                                            },
+                                            {
+                                                "label": "Chat Id (string)",
+                                                "value": "$flow.chatId"
+                                            },
+                                            {
+                                                "label": "Chatflow Id (string)",
+                                                "value": "$flow.chatflowId"
+                                            }
+                                        ],
+                                        "editable": true,
+                                        "flex": 1
+                                    }
+                                ],
+                                "optional": true,
+                                "additionalParams": true
+                            },
+                            {
+                                "label": "Update State (Code)",
+                                "name": "updateStateMemoryCode",
+                                "type": "code",
+                                "hint": {
+                                    "label": "How to use",
+                                    "value": "\n1. Return the key value JSON object. For example: if you have the following State:\n    ```json\n    {\n        \"user\": null\n    }\n    ```\n\n    You can update the \"user\" value by returning the following:\n    ```js\n    return {\n        \"user\": \"john doe\"\n    }\n    ```\n\n2. If you want to use the tool's output as the value to update state, it is available as `$flow.output` with the following structure (array):\n    ```json\n    [\n        {\n            \"tool\": \"tool's name\",\n            \"toolInput\": {},\n            \"toolOutput\": \"tool's output content\",\n            \"sourceDocuments\": [\n                {\n                    \"pageContent\": \"This is the page content\",\n                    \"metadata\": \"{foo: var}\",\n                }\n            ],\n        }\n    ]\n    ```\n\n    For example:\n    ```js\n    /* Assuming you have the following state:\n    {\n        \"sources\": null\n    }\n    */\n    \n    return {\n        \"sources\": $flow.output[0].sourceDocuments\n    }\n    ```\n\n3. You can also get default flow config, including the current \"state\":\n    - `$flow.sessionId`\n    - `$flow.chatId`\n    - `$flow.chatflowId`\n    - `$flow.input`\n    - `$flow.state`\n\n4. You can get custom variables: `$vars.<variable-name>`\n\n"
+                                },
+                                "description": "This is only applicable when you have a custom State at the START node. After tool execution, you might want to update the State values. Must return an object representing the state",
+                                "hideCodeExecute": true,
+                                "codeExample": "const result = $flow.output;\n\n/* Suppose we have a custom State schema like this:\n* {\n    aggregate: {\n        value: (x, y) => x.concat(y),\n        default: () => []\n    }\n  }\n*/\n\nreturn {\n  aggregate: [result.content]\n};",
+                                "optional": true,
+                                "additionalParams": true
+                            }
+                        ],
+                        "id": "seqToolNode_0-input-updateStateMemory-tabs"
+                    }
+                ],
+                "inputAnchors": [
+                    {
+                        "label": "Tools",
+                        "name": "tools",
+                        "type": "Tool",
+                        "list": true,
+                        "optional": true,
+                        "id": "seqToolNode_0-input-tools-Tool"
+                    },
+                    {
+                        "label": "LLM Node",
+                        "name": "llmNode",
+                        "type": "LLMNode",
+                        "id": "seqToolNode_0-input-llmNode-LLMNode"
+                    }
+                ],
+                "inputs": {
+                    "tools": ["{{retrieverTool_0.data.instance}}", "{{retrieverTool_1.data.instance}}"],
+                    "llmNode": "{{seqLLMNode_0.data.instance}}",
+                    "toolNodeName": "Retrieve",
+                    "interrupt": "",
+                    "approvalPrompt": "You are about to execute tool: {tools}. Ask if user want to proceed",
+                    "approveButtonText": "Yes",
+                    "rejectButtonText": "No",
+                    "updateStateMemory": "updateStateMemoryUI",
+                    "selectedUpdateStateMemoryTab_seqToolNode_0": "updateStateMemoryCode",
+                    "updateStateMemoryCode": "const result = $flow.output;\n\nconst sourceDocuments = result[0].sourceDocuments || [];\n\n/*\n* Format into:\nabc\nsources: {source: 'a', page: 12}\n*/\nconst formattedSources = sourceDocuments.map(item => {\n        const pageContent = item.pageContent;\n        const metadata = `Sources: ${JSON.stringify(item.metadata)}`;\n        return `${pageContent}\\n${metadata}`;\n    }).join('\\n\\n');\n\nreturn {\n  sources: formattedSources\n};"
+                },
+                "outputAnchors": [
+                    {
+                        "id": "seqToolNode_0-output-seqToolNode-ToolNode",
+                        "name": "seqToolNode",
+                        "label": "ToolNode",
+                        "description": "Execute tool and return tool's output",
+                        "type": "ToolNode"
+                    }
+                ],
+                "outputs": {},
+                "selected": false
+            },
+            "width": 300,
+            "height": 528,
+            "selected": false,
+            "positionAbsolute": {
+                "x": 1125.4209936219386,
+                "y": 74.65954911972659
+            },
+            "dragging": false
+        },
+        {
+            "id": "agentMemory_0",
+            "position": {
+                "x": -239.3552509118846,
+                "y": 449.35468482835086
+            },
+            "type": "customNode",
+            "data": {
+                "id": "agentMemory_0",
+                "label": "Agent Memory",
+                "version": 1,
+                "name": "agentMemory",
+                "type": "AgentMemory",
+                "baseClasses": ["AgentMemory", "BaseCheckpointSaver"],
+                "category": "Memory",
+                "description": "Memory for agentflow to remember the state of the conversation",
+                "inputParams": [
+                    {
+                        "label": "Database",
+                        "name": "databaseType",
+                        "type": "options",
+                        "options": [
+                            {
+                                "label": "SQLite",
+                                "name": "sqlite"
+                            }
+                        ],
+                        "default": "sqlite",
+                        "id": "agentMemory_0-input-databaseType-options"
+                    },
+                    {
+                        "label": "Database File Path",
+                        "name": "databaseFilePath",
+                        "type": "string",
+                        "placeholder": "C:\\Users\\User\\.flowise\\database.sqlite",
+                        "description": "If SQLite is selected, provide the path to the SQLite database file. Leave empty to use default application database",
+                        "additionalParams": true,
+                        "optional": true,
+                        "id": "agentMemory_0-input-databaseFilePath-string"
+                    },
+                    {
+                        "label": "Additional Connection Configuration",
+                        "name": "additionalConfig",
+                        "type": "json",
+                        "additionalParams": true,
+                        "optional": true,
+                        "id": "agentMemory_0-input-additionalConfig-json"
+                    }
+                ],
+                "inputAnchors": [],
+                "inputs": {
+                    "databaseType": "sqlite",
+                    "databaseFilePath": "",
+                    "additionalConfig": ""
+                },
+                "outputAnchors": [
+                    {
+                        "id": "agentMemory_0-output-agentMemory-AgentMemory|BaseCheckpointSaver",
+                        "name": "agentMemory",
+                        "label": "AgentMemory",
+                        "description": "Memory for agentflow to remember the state of the conversation",
+                        "type": "AgentMemory | BaseCheckpointSaver"
+                    }
+                ],
+                "outputs": {},
+                "selected": false
+            },
+            "width": 300,
+            "height": 327,
+            "selected": false,
+            "positionAbsolute": {
+                "x": -239.3552509118846,
+                "y": 449.35468482835086
+            },
+            "dragging": false
         }
     ],
     "edges": [
@@ -2691,22 +2660,6 @@
             "targetHandle": "seqLLMNode_0-input-sequentialNode-Start | Agent | LLMNode | ToolNode",
             "type": "buttonedge",
             "id": "seqStart_0-seqStart_0-output-seqStart-Start-seqLLMNode_0-seqLLMNode_0-input-sequentialNode-Start | Agent | LLMNode | ToolNode"
-        },
-        {
-            "source": "retrieverTool_0",
-            "sourceHandle": "retrieverTool_0-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable",
-            "target": "seqToolNode_0",
-            "targetHandle": "seqToolNode_0-input-tools-Tool",
-            "type": "buttonedge",
-            "id": "retrieverTool_0-retrieverTool_0-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable-seqToolNode_0-seqToolNode_0-input-tools-Tool"
-        },
-        {
-            "source": "seqLLMNode_0",
-            "sourceHandle": "seqLLMNode_0-output-seqLLMNode-LLMNode",
-            "target": "seqToolNode_0",
-            "targetHandle": "seqToolNode_0-input-llmNode-LLMNode",
-            "type": "buttonedge",
-            "id": "seqLLMNode_0-seqLLMNode_0-output-seqLLMNode-LLMNode-seqToolNode_0-seqToolNode_0-input-llmNode-LLMNode"
         },
         {
             "source": "seqConditionAgent_0",
@@ -2773,14 +2726,6 @@
             "id": "seqState_0-seqState_0-output-seqState-State-seqStart_0-seqStart_0-input-state-State"
         },
         {
-            "source": "seqToolNode_0",
-            "sourceHandle": "seqToolNode_0-output-seqToolNode-ToolNode",
-            "target": "seqLLMNode_3",
-            "targetHandle": "seqLLMNode_3-input-sequentialNode-Start | Agent | LLMNode | ToolNode",
-            "type": "buttonedge",
-            "id": "seqToolNode_0-seqToolNode_0-output-seqToolNode-ToolNode-seqLLMNode_3-seqLLMNode_3-input-sequentialNode-Start | Agent | LLMNode | ToolNode"
-        },
-        {
             "source": "seqLLMNode_3",
             "sourceHandle": "seqLLMNode_3-output-seqLLMNode-LLMNode",
             "target": "seqConditionAgent_0",
@@ -2805,6 +2750,38 @@
             "id": "pinecone_1-pinecone_1-output-retriever-Pinecone|VectorStoreRetriever|BaseRetriever-retrieverTool_1-retrieverTool_1-input-retriever-BaseRetriever"
         },
         {
+            "source": "chatOpenAI_0",
+            "sourceHandle": "chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable",
+            "target": "seqStart_0",
+            "targetHandle": "seqStart_0-input-model-BaseChatModel",
+            "type": "buttonedge",
+            "id": "chatOpenAI_0-chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable-seqStart_0-seqStart_0-input-model-BaseChatModel"
+        },
+        {
+            "source": "retrieverTool_0",
+            "sourceHandle": "retrieverTool_0-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable",
+            "target": "seqToolNode_0",
+            "targetHandle": "seqToolNode_0-input-tools-Tool",
+            "type": "buttonedge",
+            "id": "retrieverTool_0-retrieverTool_0-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable-seqToolNode_0-seqToolNode_0-input-tools-Tool"
+        },
+        {
+            "source": "seqLLMNode_0",
+            "sourceHandle": "seqLLMNode_0-output-seqLLMNode-LLMNode",
+            "target": "seqToolNode_0",
+            "targetHandle": "seqToolNode_0-input-llmNode-LLMNode",
+            "type": "buttonedge",
+            "id": "seqLLMNode_0-seqLLMNode_0-output-seqLLMNode-LLMNode-seqToolNode_0-seqToolNode_0-input-llmNode-LLMNode"
+        },
+        {
+            "source": "seqToolNode_0",
+            "sourceHandle": "seqToolNode_0-output-seqToolNode-ToolNode",
+            "target": "seqLLMNode_3",
+            "targetHandle": "seqLLMNode_3-input-sequentialNode-Start | Agent | LLMNode | ToolNode",
+            "type": "buttonedge",
+            "id": "seqToolNode_0-seqToolNode_0-output-seqToolNode-ToolNode-seqLLMNode_3-seqLLMNode_3-input-sequentialNode-Start | Agent | LLMNode | ToolNode"
+        },
+        {
             "source": "retrieverTool_1",
             "sourceHandle": "retrieverTool_1-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable",
             "target": "seqToolNode_0",
@@ -2813,12 +2790,12 @@
             "id": "retrieverTool_1-retrieverTool_1-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable-seqToolNode_0-seqToolNode_0-input-tools-Tool"
         },
         {
-            "source": "chatOpenAI_0",
-            "sourceHandle": "chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable",
+            "source": "agentMemory_0",
+            "sourceHandle": "agentMemory_0-output-agentMemory-AgentMemory|BaseCheckpointSaver",
             "target": "seqStart_0",
-            "targetHandle": "seqStart_0-input-model-BaseChatModel",
+            "targetHandle": "seqStart_0-input-agentMemory-BaseCheckpointSaver",
             "type": "buttonedge",
-            "id": "chatOpenAI_0-chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable-seqStart_0-seqStart_0-input-model-BaseChatModel"
+            "id": "agentMemory_0-agentMemory_0-output-agentMemory-AgentMemory|BaseCheckpointSaver-seqStart_0-seqStart_0-input-agentMemory-BaseCheckpointSaver"
         }
     ]
 }
