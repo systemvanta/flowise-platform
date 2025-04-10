@@ -126,7 +126,7 @@ const AgentFlowNode = ({ data }) => {
     useEffect(() => {
         if (ref.current) {
             setTimeout(() => {
-                setPosition(ref.current.offsetTop + ref.current.clientHeight / 2)
+                setPosition(ref.current?.offsetTop + ref.current?.clientHeight / 2)
                 updateNodeInternals(data.id)
             }, 10)
         }
